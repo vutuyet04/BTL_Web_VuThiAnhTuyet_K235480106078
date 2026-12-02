@@ -1,0 +1,80 @@
+name: btl_web_vuthianhtuyet_k235480106078
+
+services:
+  # 1. Web Server & Reverse Proxy (Nginx)
+  nginx:
+    image: nginx:alpine
+    container_name: btl_vutuyet_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./website1:/usr/share/nginx/website1:ro
+      - ./website2:/usr/share/nginx/website2:ro
+    depends_on:
+      - nodered
+    networks:
+      - btl_vutuyet_net
+    restart: unless-stopped
+
+  # 2. Backend Low-code / RESTful API (Node-RED)
+  nodered:
+    image: nodered/node-red:latest
+    container_name: btl_vutuyet_nodered
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./nodered:/data
+    networks:
+      - btl_vutuyet_net
+    restart: unless-stopped
+
+  # 3. Hệ quản trị cơ sở dữ liệu (MariaDB)
+  mariadb:
+    image: mariadb:latest
+    container_name: btl_vutuyet_mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - btl_vutuyet_net
+    restart: unless-stopped
+
+  # 4. Công cụ quản trị CSDL trên web (phpMyAdmin)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: btl_vutuyet_phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+    depends_on:
+      - mariadb
+    networks:
+      - btl_vutuyet_net
+    restart: unless-stopped
+
+  # 5. Định tuyến tên miền công khai qua Internet (Cloudflare Tunnel)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: btl_vutuyet_cloudflared
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    command: tunnel --no-autoupdate run
+    depends_on:
+      - nginx
+    networks:
+      - btl_vutuyet_net
+    restart: unless-stopped
+
+networks:
+  btl_vutuyet_net:
+    driver: bridge
+
+volumes:
+  mariadb_data:

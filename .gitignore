@@ -1,0 +1,15 @@
+# Biến môi trường chứa token và mật khẩu nhạy cảm
+.env
+**/.env
+
+# Các file tạm và cấu hình runtime của Node-RED
+nodered/node_modules/
+nodered/.*.backup
+nodered/.config.*.json
+nodered/.sessions.json
+nodered/flows_cred.json
+
+# File backup và hệ thống
+*.bak
+.DS_Store
+Thumbs.db
