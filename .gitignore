@@ -9,7 +9,8 @@ nodered/.config.*.json
 nodered/.sessions.json
 nodered/flows_cred.json
 
-# File backup và hệ thống
+# File backup, in ấn tạm và hệ thống
+bao_cao_in_pdf.html
 *.bak
 .DS_Store
 Thumbs.db
